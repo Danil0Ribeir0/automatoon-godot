@@ -18,7 +18,7 @@ symbol = ExtResource("6_s1")
 
 [sub_resource type="Resource" id="Fixed_2"]
 script = ExtResource("3_sp")
-cell = Vector2i(3, 1)
+cell = Vector2i(2, 0)
 symbol = ExtResource("5_s0")
 
 [resource]
@@ -30,4 +30,4 @@ station_tool_enabled = false
 available_symbols = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("6_s1")])
 fixed_stations = Array[ExtResource("3_sp")]([SubResource("Fixed_1"), SubResource("Fixed_2")])
 train = SubResource("Train_1")
-par_rails = 11
+par_rails = 9

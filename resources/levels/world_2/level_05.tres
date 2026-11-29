@@ -37,4 +37,4 @@ station_tool_enabled = true
 available_symbols = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("6_s1")])
 switch_tool_enabled = true
 trains = Array[ExtResource("4_td")]([SubResource("Train_1"), SubResource("Train_2"), SubResource("Train_3"), SubResource("Train_4")])
-par_rails = 9
+par_rails = 10

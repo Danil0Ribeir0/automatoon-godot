@@ -92,11 +92,16 @@ func is_blocked(cell: Vector2i) -> bool:
 	return _blocked.has(cell)
 
 
-## Trilhos colocados na grid (terminais não contam). Base das estrelas.
+## Peças do jogador na grid: trilhos + agulhas que ele colocou. Base das estrelas.
+## Terminais, estações e agulhas da fase (travadas ou fixas) não contam. Sem contar
+## as agulhas, dava para trocar trilhos por agulhas e fazer 3 estrelas com 0 trilhos.
 func rail_count() -> int:
 	var count := 0
 	for cell in _shapes:
 		if in_bounds(cell):
+			count += 1
+	for cell in _switches:
+		if not is_locked(cell) and not is_pinned(cell):
 			count += 1
 	return count
 

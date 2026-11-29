@@ -15,17 +15,17 @@ expect_accept = true
 
 [sub_resource type="Resource" id="Train_2"]
 script = ExtResource("4_td")
-wagons = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("5_s0"), ExtResource("6_s1")])
+wagons = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("5_s0"), ExtResource("5_s0"), ExtResource("6_s1")])
 expect_accept = true
 
 [sub_resource type="Resource" id="Train_3"]
 script = ExtResource("4_td")
-wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1")])
+wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1"), ExtResource("5_s0")])
 expect_accept = false
 
 [sub_resource type="Resource" id="Train_4"]
 script = ExtResource("4_td")
-wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1"), ExtResource("5_s0")])
+wagons = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("6_s1"), ExtResource("5_s0")])
 expect_accept = false
 
 [resource]
@@ -37,4 +37,4 @@ station_tool_enabled = true
 available_symbols = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("6_s1")])
 switch_tool_enabled = true
 trains = Array[ExtResource("4_td")]([SubResource("Train_1"), SubResource("Train_2"), SubResource("Train_3"), SubResource("Train_4")])
-par_rails = 6
+par_rails = 4
