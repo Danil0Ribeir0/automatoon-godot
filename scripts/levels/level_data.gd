@@ -25,7 +25,8 @@ const TWO_STAR_MARGIN := 2
 @export var trains: Array[TrainDefinition] = []
 
 @export_group("Estrelas")
-## Menor número de trilhos possível (★★★ até aqui). 0 = sempre 3 estrelas.
+## Menor número de peças possível: trilhos + agulhas do jogador (★★★ até aqui).
+## 0 = sempre 3 estrelas.
 @export var par_rails := 0
 
 

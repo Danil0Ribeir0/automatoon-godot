@@ -57,4 +57,4 @@ fixed_stations = Array[ExtResource("3_sp")]([SubResource("Fixed_1"), SubResource
 switch_tool_enabled = true
 fixed_switches = Array[ExtResource("7_swp")]([SubResource("Switch_1")])
 trains = Array[ExtResource("4_td")]([SubResource("Train_1"), SubResource("Train_2")])
-par_rails = 6
+par_rails = 7
