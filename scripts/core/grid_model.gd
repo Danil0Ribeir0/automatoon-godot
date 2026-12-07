@@ -64,6 +64,8 @@ var _locked: Dictionary = {}
 var _blocked: Dictionary = {}
 ## Agulhas: Vector2i -> SwitchData.
 var _switches: Dictionary = {}
+## Desvios mortos: Vector2i -> lado aberto (Dir).
+var _dead_ends: Dictionary = {}
 ## Peças fixas da fase que ainda podem girar (não podem ser apagadas).
 var _pinned: Dictionary = {}
 
@@ -92,7 +94,7 @@ func is_blocked(cell: Vector2i) -> bool:
 	return _blocked.has(cell)
 
 
-## Peças do jogador na grid: trilhos + agulhas que ele colocou. Base das estrelas.
+## Peças do jogador na grid: trilhos + agulhas + desvios mortos que ele colocou. Base das estrelas.
 ## Terminais, estações e agulhas da fase (travadas ou fixas) não contam. Sem contar
 ## as agulhas, dava para trocar trilhos por agulhas e fazer 3 estrelas com 0 trilhos.
 func rail_count() -> int:
@@ -101,6 +103,9 @@ func rail_count() -> int:
 		if in_bounds(cell):
 			count += 1
 	for cell in _switches:
+		if not is_locked(cell) and not is_pinned(cell):
+			count += 1
+	for cell in _dead_ends:
 		if not is_locked(cell) and not is_pinned(cell):
 			count += 1
 	return count
@@ -123,7 +128,16 @@ func get_switch(cell: Vector2i) -> SwitchData:
 
 
 func is_occupied(cell: Vector2i) -> bool:
-	return has_rail(cell) or has_station(cell) or has_switch(cell)
+	return has_rail(cell) or has_station(cell) or has_switch(cell) or has_dead_end(cell)
+
+
+func has_dead_end(cell: Vector2i) -> bool:
+	return _dead_ends.has(cell)
+
+
+## Lado aberto do desvio morto (0 se não houver).
+func get_dead_end_dir(cell: Vector2i) -> int:
+	return _dead_ends.get(cell, 0)
 
 
 func is_pinned(cell: Vector2i) -> bool:
@@ -198,6 +212,8 @@ func opens_to(cell: Vector2i, dir: int) -> bool:
 		return true
 	if has_switch(cell):
 		return (get_switch(cell).openings() & dir) != 0
+	if has_dead_end(cell):
+		return _dead_ends[cell] == dir
 	return (get_shape(cell) & dir) != 0
 
 
@@ -309,15 +325,16 @@ func remove_station(cell: Vector2i) -> bool:
 
 func can_place_switch(cell: Vector2i) -> bool:
 	return in_bounds(cell) and not is_blocked(cell) and not has_station(cell) \
-			and not has_switch(cell) and not is_locked(cell) and not is_pinned(cell)
+			and not has_switch(cell) and not has_dead_end(cell) and not is_locked(cell) and not is_pinned(cell)
 
 
 ## Substitui um trilho, se houver.
-func place_switch(cell: Vector2i, trunk: int, diverge: int, straight_symbol: StringName) -> bool:
+func place_switch(cell: Vector2i, trunk: int, diverge: int, straight_symbol: StringName,
+		accepting := false) -> bool:
 	if not can_place_switch(cell):
 		return false
 	_shapes.erase(cell)
-	_switches[cell] = SwitchData.new(trunk, diverge, straight_symbol)
+	_switches[cell] = SwitchData.new(trunk, diverge, straight_symbol, accepting)
 	cell_changed.emit(cell)
 	return true
 
@@ -347,10 +364,64 @@ func flip_switch(cell: Vector2i) -> bool:
 	return true
 
 
+## Estações-agulha colocadas pelo jogador (as da fase não contam).
+func player_switch_count() -> int:
+	var count := 0
+	for cell in _switches:
+		if not is_locked(cell) and not is_pinned(cell):
+			count += 1
+	return count
+
+
+## Marca/desmarca a estação-agulha como estado de aceitação.
+func toggle_switch_accepting(cell: Vector2i) -> bool:
+	if not has_switch(cell) or is_locked(cell):
+		return false
+	var sw: SwitchData = _switches[cell]
+	sw.accepting = not sw.accepting
+	cell_changed.emit(cell)
+	return true
+
+
 func remove_switch(cell: Vector2i) -> bool:
 	if not has_switch(cell) or is_locked(cell) or is_pinned(cell):
 		return false
 	_switches.erase(cell)
+	cell_changed.emit(cell)
+	return true
+
+
+# --- Desvio morto -----------------------------------------------------------
+
+## Substitui um trilho, se houver (como a agulha).
+func can_place_dead_end(cell: Vector2i) -> bool:
+	return in_bounds(cell) and not is_blocked(cell) and not has_station(cell) \
+			and not has_switch(cell) and not has_dead_end(cell) and not is_locked(cell) and not is_pinned(cell)
+
+
+func place_dead_end(cell: Vector2i, open_dir: int) -> bool:
+	if not can_place_dead_end(cell) or not OPPOSITE.has(open_dir):
+		return false
+	_shapes.erase(cell)
+	_dead_ends[cell] = open_dir
+	cell_changed.emit(cell)
+	return true
+
+
+## Gira o lado aberto: N -> L -> S -> O.
+func rotate_dead_end(cell: Vector2i) -> bool:
+	if not has_dead_end(cell) or is_locked(cell):
+		return false
+	var order := [Dir.NORTH, Dir.EAST, Dir.SOUTH, Dir.WEST]
+	_dead_ends[cell] = order[(order.find(_dead_ends[cell]) + 1) % order.size()]
+	cell_changed.emit(cell)
+	return true
+
+
+func remove_dead_end(cell: Vector2i) -> bool:
+	if not has_dead_end(cell) or is_locked(cell) or is_pinned(cell):
+		return false
+	_dead_ends.erase(cell)
 	cell_changed.emit(cell)
 	return true
 
@@ -375,7 +446,7 @@ func lock_cell(cell: Vector2i) -> void:
 
 ## Apaga o que houver na célula (respeita travas e terminais).
 func clear_cell(cell: Vector2i) -> bool:
-	return remove_rail(cell) or remove_station(cell) or remove_switch(cell)
+	return remove_rail(cell) or remove_station(cell) or remove_switch(cell) or remove_dead_end(cell)
 
 
 func _inward_dir(cell: Vector2i) -> int:
@@ -395,4 +466,5 @@ func has_adjacent_station(cell: Vector2i) -> bool:
 ## Regra: duas estações nunca ficam coladas. Entre elas há pelo menos um trilho.
 func can_place_station(cell: Vector2i) -> bool:
 	return in_bounds(cell) and not is_blocked(cell) and not has_station(cell) \
-			and not has_switch(cell) and not is_locked(cell) and not has_adjacent_station(cell)
+			and not has_switch(cell) and not has_dead_end(cell) and not is_locked(cell) \
+			and not has_adjacent_station(cell)

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/snow_scenery.gd" id="1_snow"]
+[ext_resource type="PackedScene" uid="uid://djgo7ml3073w8" path="res://scenes/rails/RailPiece.tscn" id="2_rail"]
+
+[node name="SnowScenery" type="Node3D"]
+script = ExtResource("1_snow")
+scenery_seed = 23
+rail_scene = ExtResource("2_rail")
+tree_count = 60
+bush_count = 0
+rock_count = 20
+tuft_count = 90
+flower_count = 0
+hill_height = 1.8
+hill_frequency = 0.09
+grass_color = Color(0.92, 0.95, 0.98, 1)
+dirt_color = Color(0.74, 0.77, 0.81, 1)
+trunk_color = Color(0.36, 0.25, 0.17, 1)
+pine_color = Color(0.17, 0.35, 0.3, 1)
+rock_color = Color(0.55, 0.57, 0.61, 1)
+barn_color = Color(0.66, 0.2, 0.17, 1)
+fence_color = Color(0.4, 0.28, 0.18, 1)

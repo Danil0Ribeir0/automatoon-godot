@@ -5,16 +5,18 @@ signal tool_changed(tool: int, symbol: StringName)
 ## Fantasma de colocação: estado (BuildTool.Preview) e ferramenta (ToolId) na célula.
 signal preview_changed(cell: Vector2i, state: int, tool: int)
 
-enum ToolId { RAIL, STATION, SWITCH }
+enum ToolId { RAIL, STATION, SWITCH, DEAD_END }
 
 @export var input: InputController
 
 var _rail_builder: RailBuilder
 var _station_placer: StationPlacer
 var _switch_placer: SwitchPlacer
+var _dead_end_placer: DeadEndPlacer
 var _eraser: CellEraser
 var _station_enabled := true
 var _switch_enabled := false
+var _dead_end_enabled := false
 
 var _symbols: Array[StringName] = []
 var _symbol_index := 0
@@ -34,6 +36,7 @@ func setup(model: GridModel, station_enabled: bool, symbols: Array[StringName],
 	_rail_builder = RailBuilder.new(model)
 	_station_placer = StationPlacer.new(model)
 	_switch_placer = SwitchPlacer.new(model)
+	_dead_end_placer = DeadEndPlacer.new(model)
 	_eraser = CellEraser.new(model)
 	_station_enabled = station_enabled
 	_switch_enabled = switch_enabled
@@ -49,7 +52,9 @@ func setup(model: GridModel, station_enabled: bool, symbols: Array[StringName],
 	input.rail_tool_requested.connect(func(): request_tool(ToolId.RAIL))
 	input.station_tool_requested.connect(func(): request_tool(ToolId.STATION))
 	input.switch_tool_requested.connect(func(): request_tool(ToolId.SWITCH))
+	input.dead_end_tool_requested.connect(func(): request_tool(ToolId.DEAD_END))
 	input.symbol_scrolled.connect(cycle_symbol)
+	input.accepting_toggle_requested.connect(toggle_accepting)
 
 
 ## `symbol` vazio na ferramenta Estação = mantém o último símbolo usado.
@@ -76,6 +81,10 @@ func request_tool(tool: int, symbol: StringName = &"") -> void:
 			if not _switch_enabled:
 				return
 			_primary = _switch_placer
+		ToolId.DEAD_END:
+			if not _dead_end_enabled:
+				return
+			_primary = _dead_end_placer
 		_:
 			return
 	_active_tool = tool
@@ -107,6 +116,22 @@ func cycle_symbol(step: int) -> void:
 		ToolId.SWITCH:
 			if _hover_cell != GridPicker.NO_CELL:
 				_switch_placer.flip_at(_hover_cell)
+
+
+func set_dead_end_enabled(enabled: bool) -> void:
+	_dead_end_enabled = enabled
+
+
+func set_switch_limit(limit: int) -> void:
+	_switch_placer.limit = limit
+
+
+## Tecla F com a ferramenta Estação-agulha: troca o estado de aceitação da peça sob o mouse.
+func toggle_accepting() -> void:
+	if not _enabled or _stroke_tool != null or _active_tool != ToolId.SWITCH:
+		return
+	if _hover_cell != GridPicker.NO_CELL:
+		_switch_placer.toggle_accepting_at(_hover_cell)
 
 
 func _begin_stroke(cell: Vector2i, primary: bool) -> void:

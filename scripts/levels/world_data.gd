@@ -10,6 +10,8 @@ extends Resource
 @export var unlock_after: PackedInt32Array = []
 ## Visual do mundo (cenário, terminais, vagões, obstáculos). Vazio = Fazenda.
 @export var theme: WorldTheme
+## Mundo do tutorial: fora da seleção de fases; ao terminar (ou sair), volta ao menu inicial.
+@export var is_tutorial := false
 
 
 ## Índice da fase que libera `index`, ou -1 se ela já começa liberada.

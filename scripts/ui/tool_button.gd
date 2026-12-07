@@ -50,6 +50,7 @@ var _pulse: Tween
 
 
 func _ready() -> void:
+	pressed.connect(func(): Audio.play(&"ui_click"))
 	toggle_mode = toggleable
 	focus_mode = Control.FOCUS_NONE # teclas não "clicam" o botão focado
 	_apply_button_style()

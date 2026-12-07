@@ -119,7 +119,7 @@ func _shape_toward(cell: Vector2i, keep: int, dir: int) -> int:
 		return KEEP
 	if _model.has_switch(cell):
 		return KEEP if _model.opens_to(cell, dir) else NO_SHAPE
-	if _model.is_terminal(cell):
+	if _model.is_terminal(cell) or _model.has_dead_end(cell):
 		return KEEP if _model.opens_to(cell, dir) else NO_SHAPE
 	var others := keep & ~dir
 	match GridModel.bit_count(others):

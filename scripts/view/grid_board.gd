@@ -6,6 +6,7 @@ extends Node3D
 @export var station_scene: PackedScene
 @export var obstacle_scene: PackedScene
 @export var switch_scene: PackedScene
+@export var dead_end_scene: PackedScene
 ## Túnel do Spawn/Exit. Sem cena atribuída, desenha caixas coloridas.
 @export var terminal_scene: PackedScene
 ## Alfabeto do jogo: cor de cada estação pelo símbolo.
@@ -26,6 +27,8 @@ var _station_views: Dictionary = {} # Vector2i -> StationView
 var _obstacle_views: Dictionary = {} # Vector2i -> ObstacleView
 var _switch_views: Dictionary = {} # Vector2i -> SwitchView
 var _switch_preview: SwitchView
+var _dead_end_views: Dictionary = {} # Vector2i -> DeadEndView
+var _dead_end_preview: DeadEndView
 var _symbol_lookup: Dictionary = {} # StringName -> SymbolDefinition
 var _preview: StationView
 var _error_marker: MeshInstance3D
@@ -61,13 +64,16 @@ func world_to_cell(world_pos: Vector3) -> Vector2i:
 
 ## Mostra ou esconde o fantasma de colocação (estado = BuildTool.Preview).
 ## Mostra ou esconde o fantasma de colocação (estado = BuildTool.Preview).
-## `tool` = ToolRouter.ToolId: a Agulha tem fantasma próprio; o resto usa o da estação.
+## `tool` = ToolRouter.ToolId: agulha e desvio morto têm fantasma próprio; o resto usa o da estação.
 func show_preview(cell: Vector2i, state: int, tool: int = 1) -> void:
-	var use_switch := tool == ToolRouter.ToolId.SWITCH and _switch_preview != null
-	var ghost: Node3D = _switch_preview if use_switch else _preview
-	var other: Node3D = _preview if use_switch else _switch_preview
-	if other:
-		other.visible = false
+	var ghost: Node3D = _preview
+	if tool == ToolRouter.ToolId.SWITCH and _switch_preview:
+		ghost = _switch_preview
+	elif tool == ToolRouter.ToolId.DEAD_END and _dead_end_preview:
+		ghost = _dead_end_preview
+	for other: Node3D in [_preview, _switch_preview, _dead_end_preview]:
+		if other and other != ghost:
+			other.visible = false
 	if ghost == null:
 		return
 	if state == BuildTool.Preview.HIDDEN:
@@ -82,6 +88,16 @@ func pulse_station(cell: Vector2i) -> void:
 	var view: StationView = _station_views.get(cell)
 	if view:
 		view.pulse()
+	var sw_view: SwitchView = _switch_views.get(cell)
+	if sw_view:
+		sw_view.pulse()
+
+
+## O trem entrou no desvio morto desta célula.
+func bump_dead_end(cell: Vector2i) -> void:
+	var view: DeadEndView = _dead_end_views.get(cell)
+	if view:
+		view.bump()
 
 
 func show_error(cell: Vector2i) -> void:
@@ -122,6 +138,7 @@ func _on_cell_changed(cell: Vector2i) -> void:
 	_sync_station(cell)
 	_sync_obstacle(cell)
 	_sync_switch(cell)
+	_sync_dead_end(cell)
 
 
 func _sync_rail(cell: Vector2i) -> void:
@@ -165,6 +182,19 @@ func _sync_switch(cell: Vector2i) -> void:
 			return
 		_switch_views[cell] = view
 	view.apply(sw, _symbol_lookup, _model.is_locked(cell))
+
+
+func _sync_dead_end(cell: Vector2i) -> void:
+	if not _model.has_dead_end(cell):
+		_free_view(_dead_end_views, cell)
+		return
+	var view: DeadEndView = _dead_end_views.get(cell)
+	if view == null:
+		view = _spawn_view(dead_end_scene, cell) as DeadEndView
+		if view == null:
+			return
+		_dead_end_views[cell] = view
+	view.apply(_model.get_dead_end_dir(cell), _model.is_locked(cell))
 
 
 func _sync_obstacle(cell: Vector2i) -> void:
@@ -217,6 +247,14 @@ func _create_preview() -> void:
 			_switch_preview.visible = false
 			add_child(_switch_preview)
 			_switch_preview.apply(SwitchData.new(GridModel.Dir.WEST, GridModel.Dir.NORTH, &"0"), _symbol_lookup, false)
+	if dead_end_scene:
+		_dead_end_preview = dead_end_scene.instantiate() as DeadEndView
+		if _dead_end_preview:
+			_dead_end_preview.name = "DeadEndPreview"
+			_dead_end_preview.scale = Vector3.ONE * cell_size
+			_dead_end_preview.visible = false
+			add_child(_dead_end_preview)
+			_dead_end_preview.apply(GridModel.Dir.WEST, false)
 
 
 # --- Visual do tabuleiro ---------------------------------------------------

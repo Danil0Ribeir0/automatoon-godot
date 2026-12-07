@@ -48,12 +48,18 @@ func _ready() -> void:
 		_model.block_cell(cell)
 	_apply_fixed_stations()
 	_apply_fixed_switches()
+	_apply_fixed_dead_ends()
 
 	_router.setup(_model, level.station_tool_enabled, level.get_symbol_ids(), level.switch_tool_enabled)
+	_router.set_switch_limit(level.switch_limit)
+	_router.set_dead_end_enabled(level.dead_end_tool_enabled)
+	_hud.set_switch_limit(level.switch_limit)
+	_hud.set_dead_end_enabled(level.dead_end_tool_enabled)
 	_hud.setup(level.get_symbol_ids(), level.station_tool_enabled, level.switch_tool_enabled,
 			level.available_symbols)
 	_hud.show_level(_level_title(), level.get_trains(), level.par_rails)
 	_hud.show_rail_count(_model.rail_count())
+	_hud.show_switches_left(level.switch_limit - _model.player_switch_count())
 	_hud.tool_requested.connect(_router.request_tool)
 	_router.tool_changed.connect(_hud.show_active_tool)
 	_router.request_tool(ToolRouter.ToolId.RAIL)
@@ -111,8 +117,20 @@ func _apply_fixed_stations() -> void:
 
 func _apply_fixed_switches() -> void:
 	for placement in level.fixed_switches:
-		if not _model.place_switch(placement.cell, placement.trunk, placement.diverge, placement.straight_symbol):
+		if not _model.place_switch(placement.cell, placement.trunk, placement.diverge,
+				placement.straight_symbol, placement.accepting):
 			push_warning("Agulha fixa recusada em %s" % placement.cell)
+			continue
+		if placement.locked:
+			_model.lock_cell(placement.cell)
+		else:
+			_model.pin_cell(placement.cell)
+
+
+func _apply_fixed_dead_ends() -> void:
+	for placement in level.fixed_dead_ends:
+		if not _model.place_dead_end(placement.cell, placement.open_dir):
+			push_warning("Desvio morto fixo recusado em %s" % placement.cell)
 			continue
 		if placement.locked:
 			_model.lock_cell(placement.cell)
@@ -169,9 +187,13 @@ func _run_validation() -> void:
 			await get_tree().create_timer(0.35).timeout
 		_last_result = AutomatonValidator.validate(_model, t.get_word())
 		_print_route(_last_result)
-		if _train.run(_last_result.steps, t.wagons, _board, _last_result.success):
+		# Aceito numa estação-agulha: o trem para nela, não segue até a Chegada.
+		var drive_to_exit := _last_result.success and not _last_result.halted_at_state
+		if _train.run(_last_result.steps, t.wagons, _board, drive_to_exit):
 			await _train.finished
-		var ok := _last_result.success == t.expect_accept
+		if _last_result.failure == ValidationResult.Failure.DEAD_END:
+			_board.bump_dead_end(_last_result.error_cell)
+		var ok := _train_ok(_last_result, t.expect_accept)
 		_hud.mark_train(i, HUD.Mark.PASSED if ok else HUD.Mark.FAILED)
 		if not ok:
 			_hud.show_speed_hint(false)
@@ -189,6 +211,16 @@ func _run_validation() -> void:
 	level_completed.emit(level.stars_for(rails), rails)
 
 
+## O trem fez o que a fase espera? Com `reject_only_by_automaton`, barrar só vale
+## se o próprio autômato barrou (desvio morto / estação não final), não num acidente.
+func _train_ok(result: ValidationResult, expect_accept: bool) -> bool:
+	if expect_accept:
+		return result.success
+	if result.success:
+		return false
+	return result.rejected_by_automaton() or not level.reject_only_by_automaton
+
+
 func _on_train_step(index: int) -> void:
 	var step := _last_result.steps[index]
 	var is_failure_point := not _last_result.success and index == _last_result.steps.size() - 1
@@ -197,9 +229,12 @@ func _on_train_step(index: int) -> void:
 
 
 ## Qualquer edição apaga o resultado e devolve o trem para a estação de partida.
-func _on_model_changed(_cell: Vector2i) -> void:
+func _on_model_changed(cell: Vector2i) -> void:
+	# Colocar/girar uma peça faz "clac"; apagar, um som descendo. Tom varia um pouco.
+	Audio.play(&"place" if _model.is_occupied(cell) else &"remove", 0.06)
 	_clear_run()
 	_hud.show_rail_count(_model.rail_count())
+	_hud.show_switches_left(level.switch_limit - _model.player_switch_count())
 
 
 func _on_restart() -> void:

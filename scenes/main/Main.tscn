@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://resources/worlds/world_1.tres" id="3_world"]
 [ext_resource type="PackedScene" uid="uid://dmrul5ifts6cx" path="res://scenes/game/GameWorld.tscn" id="4_game"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="5_pause"]
+[ext_resource type="Script" path="res://scripts/ui/tutorial_panel.gd" id="6_tut"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_lm")
@@ -15,3 +16,8 @@ game_scene = ExtResource("4_game")
 script = ExtResource("2_panel")
 
 [node name="PauseMenu" parent="." instance=ExtResource("5_pause")]
+
+[node name="TutorialPanel" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 25
+script = ExtResource("6_tut")
