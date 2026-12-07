@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorldData" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/world_data.gd" id="1_wd"]
+[ext_resource type="Script" uid="uid://da6c07r64e8jd" path="res://scripts/levels/level_data.gd" id="2_ld"]
+[ext_resource type="Resource" path="res://resources/levels/tutorial/tutorial_01.tres" id="T01"]
+[ext_resource type="Resource" path="res://resources/levels/tutorial/tutorial_02.tres" id="T02"]
+[ext_resource type="Resource" path="res://resources/levels/tutorial/tutorial_03.tres" id="T03"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"tutorial"
+title = "Tutorial"
+levels = Array[ExtResource("2_ld")]([ExtResource("T01"), ExtResource("T02"), ExtResource("T03")])
+is_tutorial = true

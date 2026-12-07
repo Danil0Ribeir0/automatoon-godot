@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WorldData" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/world_data.gd" id="1_wd"]
+[ext_resource type="Script" uid="uid://da6c07r64e8jd" path="res://scripts/levels/level_data.gd" id="2_ld"]
+[ext_resource type="Resource" path="res://resources/themes/snow_theme.tres" id="3_theme"]
+[ext_resource type="Resource" path="res://resources/levels/world_3/level_01.tres" id="L01"]
+[ext_resource type="Resource" path="res://resources/levels/world_3/level_02.tres" id="L02"]
+[ext_resource type="Resource" path="res://resources/levels/world_3/level_03.tres" id="L03"]
+[ext_resource type="Resource" path="res://resources/levels/world_3/level_04.tres" id="L04"]
+[ext_resource type="Resource" path="res://resources/levels/world_3/level_05.tres" id="L05"]
+
+[resource]
+script = ExtResource("1_wd")
+id = &"world_3"
+title = "Neve"
+levels = Array[ExtResource("2_ld")]([ExtResource("L01"), ExtResource("L02"), ExtResource("L03"), ExtResource("L04"), ExtResource("L05")])
+unlock_after = PackedInt32Array(-1, 0, -1, 2, -1)
+theme = ExtResource("3_theme")

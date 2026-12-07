@@ -46,6 +46,7 @@ func _init(label := "", font_size := 26) -> void:
 	_rail.resized.connect(func(): _rail.pivot_offset = _rail.size * 0.5)
 	mouse_entered.connect(_set_hovered.bind(true))
 	mouse_exited.connect(_set_hovered.bind(false))
+	pressed.connect(func(): Audio.play(&"ui_click"))
 	_refresh()
 
 
@@ -57,6 +58,8 @@ func set_available(on: bool) -> void:
 
 
 func _set_hovered(on: bool) -> void:
+	if on and not disabled:
+		Audio.play(&"ui_hover")
 	_hovered = on
 	_refresh()
 

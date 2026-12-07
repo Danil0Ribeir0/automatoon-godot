@@ -509,6 +509,7 @@ static func _faceted_arrays(arrays: Array) -> ArrayMesh:
 		var n := (b - a).cross(c - a)
 		if n.length_squared() < 1e-10:
 			continue
+			
 		n = n.normalized()
 		if n.dot(normals[i0] + normals[i1] + normals[i2]) < 0.0:
 			n = -n

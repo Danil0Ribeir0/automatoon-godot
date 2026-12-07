@@ -11,6 +11,7 @@ enum Mark { NONE, RUNNING, PASSED, FAILED }
 
 const TOOL_BUTTON := preload("res://scenes/ui/ToolButton.tscn")
 const SWITCH_SCENE := preload("res://scenes/switches/Switch.tscn")
+const DEAD_END_SCENE := preload("res://scenes/dead_ends/DeadEnd.tscn")
 
 @onready var _test_button: ToolButton = $TestButton
 @onready var _reset_button: ToolButton = $ResetButton
@@ -20,6 +21,8 @@ const SWITCH_SCENE := preload("res://scenes/switches/Switch.tscn")
 @onready var _station_button: ToolButton = $ToolBar/StationButton
 
 var _switch_button: ToolButton
+var _dead_end_button: ToolButton
+var _dead_end_enabled := false
 var _group := ButtonGroup.new()
 var _station_enabled := true
 var _switch_enabled := false
@@ -30,6 +33,8 @@ var _symbol_defs := {}
 ## na primeira troca de símbolo: static porque o HUD é recriado a cada fase.
 static var _learned_symbol_switch := false
 var _symbol_hint: Label
+var _switch_hint: Label
+var _switch_limit := 0
 ## Dica "segure Espaço para acelerar" durante o percurso; some de vez quando o
 ## jogador acelera pela primeira vez.
 static var _learned_fast_forward := false
@@ -70,6 +75,8 @@ func setup(symbols: Array[StringName], station_enabled: bool, switch_enabled := 
 
 	if switch_enabled:
 		_add_switch_button()
+	if _dead_end_enabled:
+		_add_dead_end_button()
 
 	_station_button.set_available(station_enabled)
 	_station_button.set_symbol(String(symbols[0]) if not symbols.is_empty() else "–", false)
@@ -93,6 +100,8 @@ func show_active_tool(tool: int, symbol: StringName) -> void:
 	_station_button.set_pressed_no_signal(tool == ToolRouter.ToolId.STATION)
 	if _switch_button:
 		_switch_button.set_pressed_no_signal(tool == ToolRouter.ToolId.SWITCH)
+	if _dead_end_button:
+		_dead_end_button.set_pressed_no_signal(tool == ToolRouter.ToolId.DEAD_END)
 	if tool == ToolRouter.ToolId.STATION:
 		if symbol != _current_symbol:
 			_learned_symbol_switch = true # trocou: já aprendeu, a dica não volta
@@ -100,13 +109,16 @@ func show_active_tool(tool: int, symbol: StringName) -> void:
 		_station_button.set_symbol(String(symbol), true)
 		_paint_station_icon(symbol)
 	_update_symbol_hint(tool == ToolRouter.ToolId.STATION)
+	if _switch_hint:
+		_switch_hint.visible = tool == ToolRouter.ToolId.SWITCH
 
 
-## Botão Agulha (tecla 3), só nas fases com agulha. Mesmo estilo dos outros:
-## modelo 3D da agulha no lugar do texto, com os ramos 0 e 1 coloridos.
+## Botão Estação-agulha (tecla 3), só nas fases com ela. Mesmo estilo dos outros:
+## modelo 3D da peça no lugar do texto, com os ramos 0 e 1 coloridos.
 func _add_switch_button() -> void:
 	_switch_button = TOOL_BUTTON.instantiate()
 	_switch_button.key_hint = "3"
+	_switch_button.show_symbol_badge = _switch_limit > 0 # quantas ainda dá para colocar
 	_switch_button.icon_model = SWITCH_SCENE
 	_switch_button.model_hide_labels = false # os números dos ramos fazem parte do ícone
 	_switch_button.model_yaw = 0.0
@@ -120,6 +132,18 @@ func _add_switch_button() -> void:
 	if view:
 		# Tronco à esquerda, reto para a direita, desvio para baixo.
 		view.apply(SwitchData.new(GridModel.Dir.WEST, GridModel.Dir.SOUTH, &"0"), _symbol_defs, false)
+	# Dica fixa enquanto a ferramenta está ativa: são três comandos, fáceis de esquecer.
+	_switch_hint = _make_label(16)
+	_switch_hint.text = "Clique: gira · Roda: troca 0/1 · F: aceitação"
+	_switch_hint.add_theme_color_override("font_color", Color("f3e7b3"))
+	_switch_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_switch_hint.anchor_left = 0.5
+	_switch_hint.anchor_right = 0.5
+	_switch_hint.offset_top = -34
+	_switch_hint.offset_bottom = -14
+	_switch_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_switch_hint.visible = false
+	_switch_button.add_child(_switch_hint)
 
 
 func _build_symbol_hint() -> void:
@@ -212,6 +236,38 @@ func _render_goal() -> void:
 			row.modulate.a = 0.35 # já passou
 		_next_list.add_child(row)
 	_next_panel.visible = _trains.size() > 1
+
+
+## Fases com desvio morto: mostra o botão (tecla 4). Chamar antes de `setup`.
+func set_dead_end_enabled(enabled: bool) -> void:
+	_dead_end_enabled = enabled
+
+
+func _add_dead_end_button() -> void:
+	_dead_end_button = TOOL_BUTTON.instantiate()
+	_dead_end_button.key_hint = "4"
+	_dead_end_button.icon_model = DEAD_END_SCENE
+	_dead_end_button.model_yaw = 0.0
+	_dead_end_button.model_tilt = 45.0
+	_dead_end_button.model_padding = 1.0
+	_dead_end_button.content_margin = 4
+	_dead_end_button.button_group = _group
+	_dead_end_button.pressed.connect(func(): tool_requested.emit(ToolRouter.ToolId.DEAD_END, &""))
+	_rail_button.get_parent().add_child(_dead_end_button)
+	var view := _dead_end_button.get_icon_model() as DeadEndView
+	if view:
+		view.apply(GridModel.Dir.WEST, false)
+
+
+## Fases com limite de estações-agulha: quantas ainda restam (no selo do botão).
+## Chamar antes de `setup` para o selo existir.
+func set_switch_limit(limit: int) -> void:
+	_switch_limit = limit
+
+
+func show_switches_left(left: int) -> void:
+	if _switch_button and _switch_limit > 0:
+		_switch_button.set_symbol(str(left), true)
 
 
 func show_rail_count(count: int) -> void:
@@ -372,8 +428,11 @@ func show_result(result: ValidationResult, train_index := -1, expected_accept :=
 	var text := ""
 	if ok:
 		text = "Chegou ao destino!" if total <= 1 else "Todos os trens corretos!"
+	elif not expected_accept and result.success:
+		text = "Esse trem devia ser barrado, mas foi aceito"
 	elif not expected_accept:
-		text = "Esse trem devia ser barrado, mas chegou à chegada"
+		text = "Acidente (%s). Leve o vagão X a um desvio morto, ou pare numa estação-agulha não final" \
+				% _describe(result).trim_suffix("!").to_lower()
 	else:
 		text = _describe(result)
 	if not ok and total > 1:
@@ -408,6 +467,8 @@ func clear_result() -> void:
 func _describe(result: ValidationResult) -> String:
 	match result.failure:
 		ValidationResult.Failure.NONE:
+			if result.halted_at_state:
+				return "Parou numa estação de aceitação: aceito!"
 			return "Chegou ao destino!"
 		ValidationResult.Failure.BROKEN_TRACK:
 			return "O trilho acabou antes da chegada!"
@@ -420,6 +481,14 @@ func _describe(result: ValidationResult) -> String:
 		ValidationResult.Failure.MISSING_SYMBOLS:
 			var missing := result.word_size - result.consumed
 			return "Faltou 1 estação" if missing == 1 else "Faltaram %d estações" % missing
+		ValidationResult.Failure.DEAD_END:
+			return "Barrado no desvio morto"
+		ValidationResult.Failure.DEAD_END_WITHOUT_X:
+			return "Chegou ao desvio morto sem o vagão X na vez"
+		ValidationResult.Failure.X_OUTSIDE_DEAD_END:
+			return "O vagão X precisa ir para um desvio morto"
+		ValidationResult.Failure.NOT_ACCEPTING:
+			return "Os vagões acabaram numa estação-agulha que não é de aceitação"
 	return "O trem ficou andando em círculos"
 
 

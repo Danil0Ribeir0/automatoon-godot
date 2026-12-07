@@ -13,6 +13,9 @@ signal hover_changed(cell: Vector2i)
 signal rail_tool_requested
 signal station_tool_requested
 signal switch_tool_requested
+signal dead_end_tool_requested
+## Tecla F: marca/desmarca a estação-agulha sob o cursor como de aceitação.
+signal accepting_toggle_requested
 ## +1 = próximo símbolo, -1 = anterior.
 signal symbol_scrolled(step: int)
 signal test_requested
@@ -62,10 +65,14 @@ func _handle_key(event: InputEventKey) -> void:
 			station_tool_requested.emit()
 		KEY_3:
 			switch_tool_requested.emit()
+		KEY_4:
+			dead_end_tool_requested.emit()
 		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER: # Espaço é o principal; Enter por instinto
 			test_requested.emit()
 		KEY_R:
 			restart_requested.emit()
+		KEY_F:
+			accepting_toggle_requested.emit()
 
 
 ## Trackpad do Mac: rolar com dois dedos chega como gesto, não como roda do mouse.

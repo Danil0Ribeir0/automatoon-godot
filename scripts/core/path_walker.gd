@@ -5,13 +5,13 @@ const AMBIGUOUS := -1
 
 
 ## Lado por onde o trem sai de `cell`, tendo entrado por `entry`.
-## `next_symbol` = próximo vagão (vazio se a palavra acabou); só a agulha o usa.
+## `read_symbol` = vagão lido nesta célula; só a estação-agulha o usa (pelo tronco).
 ## Retorna 0 se o caminho termina ali (ponta solta) ou AMBIGUOUS.
-static func next_dir(model: GridModel, cell: Vector2i, entry: int, next_symbol: StringName = &"") -> int:
+static func next_dir(model: GridModel, cell: Vector2i, entry: int, read_symbol: StringName = &"") -> int:
 	var sw := model.get_switch(cell)
 	if sw:
-		# Pelo tronco: decide pelo símbolo espiado. Por um ramo: junção, sai pelo tronco.
-		var out := sw.branch_for(next_symbol) if entry == sw.trunk else sw.trunk
+		# Pelo tronco: segue o ramo do símbolo lido. Por um ramo: junção, sai pelo tronco.
+		var out := sw.branch_for(read_symbol) if entry == sw.trunk else sw.trunk
 		return out if (model.connected_dirs(cell) & out) != 0 else 0
 
 	var shape := model.get_shape(cell)

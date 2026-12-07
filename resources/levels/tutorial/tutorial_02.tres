@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" uid="uid://da6c07r64e8jd" path="res://scripts/levels/level_data.gd" id="1_ld"]
+[ext_resource type="Script" uid="uid://m0simrvj36vn" path="res://scripts/levels/symbol_definition.gd" id="2_sd"]
+[ext_resource type="Script" uid="uid://dhw7vdw0qgcfv" path="res://scripts/levels/station_placement.gd" id="3_sp"]
+[ext_resource type="Script" uid="uid://c30h3m3lt2nks" path="res://scripts/levels/train_definition.gd" id="4_td"]
+[ext_resource type="Resource" uid="uid://y5nnvhjd550j" path="res://resources/symbols/symbol_0.tres" id="5_s0"]
+[ext_resource type="Resource" uid="uid://drqhgypurb7oi" path="res://resources/symbols/symbol_1.tres" id="6_s1"]
+[ext_resource type="Script" path="res://scripts/levels/switch_placement.gd" id="7_swp"]
+[ext_resource type="Script" path="res://scripts/levels/dead_end_placement.gd" id="8_dep"]
+[ext_resource type="Resource" path="res://resources/symbols/symbol_x.tres" id="9_sx"]
+[ext_resource type="Script" path="res://scripts/levels/tutorial_card.gd" id="10_tc"]
+
+[sub_resource type="Resource" id="Card"]
+script = ExtResource("10_tc")
+title = "Estação-agulha"
+game_text = "Lê o vagão e sai pelo lado do número dele. Clique gira, a roda troca 0/1 e F marca aceitação (anel duplo): se os vagões acabarem nela, o trem é aceito."
+theory_text = "É um estado com uma transição por símbolo, δ(q, 0) e δ(q, 1). O anel duplo é o estado final."
+illustration = 1
+
+[sub_resource type="Resource" id="Train_1"]
+script = ExtResource("4_td")
+wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1")])
+expect_accept = true
+
+[sub_resource type="Resource" id="Train_2"]
+script = ExtResource("4_td")
+wagons = Array[ExtResource("2_sd")]([ExtResource("5_s0")])
+expect_accept = true
+
+[sub_resource type="Resource" id="Switch_1"]
+script = ExtResource("7_swp")
+cell = Vector2i(1, 0)
+trunk = 4
+diverge = 2
+straight_symbol = &"0"
+locked = false
+accepting = false
+
+[resource]
+script = ExtResource("1_ld")
+title = "Tutorial 2 · Estação-agulha"
+grid_size = Vector2i(5, 5)
+blocked_cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(3, 0), Vector2i(4, 4)])
+station_tool_enabled = false
+available_symbols = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("6_s1")])
+switch_tool_enabled = true
+fixed_switches = Array[ExtResource("7_swp")]([SubResource("Switch_1")])
+switch_limit = 1
+dead_end_tool_enabled = false
+intro = SubResource("Card")
+reject_only_by_automaton = false
+trains = Array[ExtResource("4_td")]([SubResource("Train_1"), SubResource("Train_2")])
+par_rails = 6

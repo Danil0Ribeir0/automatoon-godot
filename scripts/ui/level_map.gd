@@ -108,7 +108,12 @@ func _make_node(index: int, unlocked: bool, best: int) -> Button:
 	button.add_theme_color_override("font_hover_color", Color.WHITE)
 	button.add_theme_color_override("font_pressed_color", Color.WHITE)
 	button.add_theme_color_override("font_disabled_color", locked_color)
-	button.pressed.connect(func(): level_chosen.emit(index))
+	button.mouse_entered.connect(func():
+		if not button.disabled:
+			Audio.play(&"ui_hover"))
+	button.pressed.connect(func():
+		Audio.play(&"ui_click")
+		level_chosen.emit(index))
 	return button
 
 

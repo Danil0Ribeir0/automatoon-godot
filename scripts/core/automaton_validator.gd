@@ -8,7 +8,7 @@ static func validate(model: GridModel, word: Array[StringName]) -> ValidationRes
 
 	var cell := model.spawn_cell
 	var entry := 0
-	# Com agulhas o trem pode rodar num laço sem ler nada: se o mesmo estado
+	# Com trilhos em T o trem pode rodar num laço sem ler nada: se o mesmo estado
 	# (célula, lado de entrada, vagão atual) se repetir, ele está preso.
 	var seen := {}
 	var max_steps := model.size.x * model.size.y * 4 * (word.size() + 1) + 2
@@ -20,6 +20,22 @@ static func validate(model: GridModel, word: Array[StringName]) -> ValidationRes
 		seen[state] = true
 		var step := PathStep.new(cell, entry)
 		result.steps.append(step)
+
+		var next_wagon: StringName = word[result.consumed] if result.consumed < word.size() else &""
+
+		# 0) Desvio morto: estado de rejeição. Lê o vagão X e o trem é barrado na hora.
+		if model.has_dead_end(cell):
+			if next_wagon != SymbolDefinition.TRAP:
+				return result.fail(ValidationResult.Failure.DEAD_END_WITHOUT_X, cell)
+			step.symbol = next_wagon
+			step.wagon_index = result.consumed
+			result.consumed += 1
+			return result.fail(ValidationResult.Failure.DEAD_END, cell)
+
+		# O vagão X só pode ir para um desvio morto.
+		if next_wagon == SymbolDefinition.TRAP and (model.has_station(cell) or cell == model.exit_cell \
+				or (model.has_switch(cell) and entry == model.get_switch(cell).trunk)):
+			return result.fail(ValidationResult.Failure.X_OUTSIDE_DEAD_END, cell)
 
 		# 1) Estação: consome o próximo vagão (cada passagem conta).
 		if model.has_station(cell):
@@ -33,6 +49,22 @@ static func validate(model: GridModel, word: Array[StringName]) -> ValidationRes
 			step.wagon_index = result.consumed
 			result.consumed += 1
 
+		# 1b) Estação-agulha pelo tronco: lê o vagão e escolhe o ramo por ele.
+		# Sem vagão para ler, o trem para: aceito só se ela for de aceitação.
+		var read: StringName = step.symbol
+		var sw := model.get_switch(cell)
+		if sw and entry == sw.trunk:
+			if result.consumed >= word.size():
+				result.halted_at_state = true
+				if sw.accepting:
+					result.success = true
+					return result
+				return result.fail(ValidationResult.Failure.NOT_ACCEPTING, cell)
+			read = word[result.consumed]
+			step.symbol = read
+			step.wagon_index = result.consumed
+			result.consumed += 1
+
 		# 2) Chegou ao destino.
 		if cell == model.exit_cell:
 			if result.consumed < word.size():
@@ -41,8 +73,7 @@ static func validate(model: GridModel, word: Array[StringName]) -> ValidationRes
 			return result
 
 		# 3) Próxima célula.
-		var next_symbol: StringName = word[result.consumed] if result.consumed < word.size() else &""
-		var out := PathWalker.next_dir(model, cell, entry, next_symbol)
+		var out := PathWalker.next_dir(model, cell, entry, read)
 		if out == PathWalker.AMBIGUOUS:
 			return result.fail(ValidationResult.Failure.AMBIGUOUS_STATION, cell)
 		if out == 0:

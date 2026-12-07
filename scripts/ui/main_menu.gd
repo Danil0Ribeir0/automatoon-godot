@@ -2,6 +2,8 @@ extends Control
 
 ## Menu inicial minimalista: título e opções em texto direto sobre o fundo animado.
 const LEVEL_SELECT := "res://scenes/menu/LevelSelect.tscn"
+const MAIN := "res://scenes/main/Main.tscn"
+const TUTORIAL_WORLD := "res://resources/worlds/tutorial.tres"
 const OPTIONS_SCENE := preload("res://scenes/ui/OptionsMenu.tscn")
 
 var _menu: Control
@@ -27,6 +29,9 @@ func _ready() -> void:
 	var play := MenuStyle.link("Jogar")
 	play.pressed.connect(_on_play)
 	column.add_child(play)
+	var tutorial := MenuStyle.link("Tutorial")
+	tutorial.pressed.connect(_on_tutorial)
+	column.add_child(tutorial)
 	var options := MenuStyle.link("Opções")
 	options.pressed.connect(_open_options)
 	column.add_child(options)
@@ -50,6 +55,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_play() -> void:
 	get_tree().change_scene_to_file(LEVEL_SELECT)
+
+
+func _on_tutorial() -> void:
+	GameSession.world = load(TUTORIAL_WORLD)
+	GameSession.level_index = 0
+	get_tree().change_scene_to_file(MAIN)
 
 
 func _open_options() -> void:

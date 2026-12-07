@@ -8,3 +8,5 @@ extends Resource
 @export var straight_symbol: StringName = &"0"
 ## true = totalmente travada; false = fica no lugar, mas o jogador pode girar e trocar 0/1.
 @export var locked := true
+## Estado de aceitação (anel duplo). Em peça não travada o jogador pode trocar (tecla F).
+@export var accepting := false

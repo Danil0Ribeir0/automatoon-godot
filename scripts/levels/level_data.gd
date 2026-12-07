@@ -17,6 +17,24 @@ const TWO_STAR_MARGIN := 2
 @export_group("Agulhas")
 @export var switch_tool_enabled := false
 @export var fixed_switches: Array[SwitchPlacement] = []
+## Quantas estações-agulha o jogador pode colocar (0 = sem limite). Com limite, a fase
+## pede um AFD de verdade com N estados, em vez de "decorar" cada trem.
+@export var switch_limit := 0
+
+@export_group("Desvio morto")
+## Ferramenta Desvio morto (tecla 4): ramal sem saída, o estado de rejeição do AFD.
+@export var dead_end_tool_enabled := false
+@export var fixed_dead_ends: Array[DeadEndPlacement] = []
+
+@export_group("Tutorial")
+## Caixa de explicação mostrada ao abrir a fase (só nas fases do tutorial).
+@export var intro: TutorialCard
+
+@export_group("Regras")
+## true = trem que deve ser barrado só conta se o AUTÔMATO o barrar (desvio morto
+## ou estação-agulha que não é de aceitação). Trilho quebrado, estação errada e
+## laço viram acidente. É o AFD completo (mundo 3).
+@export var reject_only_by_automaton := false
 
 @export_group("Trem")
 ## Fase de um trem só (Mundo 1). Se `trains` tiver itens, ele é ignorado.

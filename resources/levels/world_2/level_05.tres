@@ -20,21 +20,32 @@ expect_accept = true
 
 [sub_resource type="Resource" id="Train_3"]
 script = ExtResource("4_td")
-wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1")])
-expect_accept = false
+wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1"), ExtResource("5_s0"), ExtResource("5_s0"), ExtResource("6_s1")])
+expect_accept = true
 
 [sub_resource type="Resource" id="Train_4"]
 script = ExtResource("4_td")
+wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1")])
+expect_accept = false
+
+[sub_resource type="Resource" id="Train_5"]
+script = ExtResource("4_td")
 wagons = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("6_s1"), ExtResource("5_s0")])
+expect_accept = false
+
+[sub_resource type="Resource" id="Train_6"]
+script = ExtResource("4_td")
+wagons = Array[ExtResource("2_sd")]([ExtResource("6_s1"), ExtResource("6_s1"), ExtResource("6_s1")])
 expect_accept = false
 
 [resource]
 script = ExtResource("1_ld")
 title = "Par de uns"
 grid_size = Vector2i(7, 7)
-blocked_cells = Array[Vector2i]([Vector2i(2, 6), Vector2i(5, 1), Vector2i(5, 5), Vector2i(4, 6), Vector2i(6, 0)])
-station_tool_enabled = true
+blocked_cells = Array[Vector2i]([Vector2i(2, 6), Vector2i(4, 6), Vector2i(5, 1), Vector2i(5, 5), Vector2i(6, 0)])
+station_tool_enabled = false
 available_symbols = Array[ExtResource("2_sd")]([ExtResource("5_s0"), ExtResource("6_s1")])
 switch_tool_enabled = true
-trains = Array[ExtResource("4_td")]([SubResource("Train_1"), SubResource("Train_2"), SubResource("Train_3"), SubResource("Train_4")])
-par_rails = 10
+switch_limit = 2
+trains = Array[ExtResource("4_td")]([SubResource("Train_1"), SubResource("Train_2"), SubResource("Train_3"), SubResource("Train_4"), SubResource("Train_5"), SubResource("Train_6")])
+par_rails = 16

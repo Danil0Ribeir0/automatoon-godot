@@ -14,8 +14,10 @@ const MAIN_MENU := "res://scenes/menu/MainMenu.tscn"
 
 @onready var _panel: LevelCompletePanel = $LevelCompletePanel
 @onready var _pause: PauseMenu = $PauseMenu
+@onready var _tutorial: TutorialPanel = get_node_or_null("TutorialPanel")
 
 var _index := 0
+var _intro_shown := -1
 var _game: Node
 
 
@@ -35,6 +37,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _tutorial and _tutorial.is_open():
+		return # a caixa do tutorial trata as próprias teclas
 	if event is InputEventKey and event.pressed and not event.echo \
 			and event.physical_keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
@@ -45,12 +49,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _go_to_main_menu() -> void:
-	GameSession.world = world
-	GameSession.level_index = _index
+	if world.is_tutorial:
+		GameSession.world = null # "Jogar" depois do tutorial abre no mundo 1
+		GameSession.level_index = 0
+	else:
+		GameSession.world = world
+		GameSession.level_index = _index
 	get_tree().change_scene_to_file(MAIN_MENU)
 
 
 func _go_to_level_select() -> void:
+	if world.is_tutorial:
+		_go_to_main_menu() # o tutorial não aparece na seleção de fases
+		return
 	GameSession.world = world
 	GameSession.level_index = _index
 	get_tree().change_scene_to_file(LEVEL_SELECT)
@@ -73,6 +84,10 @@ func load_level(index: int) -> void:
 	_game.connect("restart_requested", func(): load_level(_index))
 	add_child(_game)
 	move_child(_game, 0)
+	var intro: TutorialCard = world.levels[_index].intro
+	if intro and _tutorial and _intro_shown != _index: # ao recomeçar, não repete a caixa
+		_intro_shown = _index
+		_tutorial.open(intro)
 
 
 func _on_level_completed(stars: int, rails: int) -> void:

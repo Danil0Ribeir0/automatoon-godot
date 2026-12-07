@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/obstacle_view.gd" id="1_obst"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_patch"]
+albedo_color = Color(0.9, 0.93, 0.97, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_snow"]
+albedo_color = Color(0.95, 0.97, 1, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_pine"]
+albedo_color = Color(0.17, 0.36, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_trunk"]
+albedo_color = Color(0.38, 0.26, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_carrot"]
+albedo_color = Color(0.95, 0.5, 0.15, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_coal"]
+albedo_color = Color(0.12, 0.12, 0.13, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock"]
+albedo_color = Color(0.55, 0.57, 0.6, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Mesh_patch"]
+material = SubResource("Mat_patch")
+size = Vector3(0.9, 0.012, 0.9)
+
+[sub_resource type="CylinderMesh" id="Mesh_trunk"]
+material = SubResource("Mat_trunk")
+top_radius = 0.05
+bottom_radius = 0.06
+height = 0.2
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_cone_big"]
+material = SubResource("Mat_pine")
+top_radius = 0.0
+bottom_radius = 0.3
+height = 0.38
+radial_segments = 7
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_cone_small"]
+material = SubResource("Mat_pine")
+top_radius = 0.0
+bottom_radius = 0.22
+height = 0.3
+radial_segments = 7
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_cap"]
+material = SubResource("Mat_snow")
+top_radius = 0.0
+bottom_radius = 0.12
+height = 0.14
+radial_segments = 7
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_ball_big"]
+material = SubResource("Mat_snow")
+radius = 0.17
+height = 0.3
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_ball_mid"]
+material = SubResource("Mat_snow")
+radius = 0.12
+height = 0.22
+radial_segments = 10
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_ball_head"]
+material = SubResource("Mat_snow")
+radius = 0.085
+height = 0.16
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CylinderMesh" id="Mesh_nose"]
+material = SubResource("Mat_carrot")
+top_radius = 0.0
+bottom_radius = 0.02
+height = 0.09
+radial_segments = 5
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_hat"]
+material = SubResource("Mat_coal")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.1
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_brim"]
+material = SubResource("Mat_coal")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.015
+radial_segments = 8
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_mound"]
+material = SubResource("Mat_snow")
+radius = 0.25
+height = 0.25
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Mesh_rock"]
+material = SubResource("Mat_rock")
+radius = 0.12
+height = 0.16
+radial_segments = 6
+rings = 3
+
+[node name="SnowObstacle" type="Node3D"]
+script = ExtResource("1_obst")
+variants = PackedStringArray("Pine", "Snowman", "Drift")
+
+[node name="Patch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Mesh_patch")
+
+[node name="Pine" type="Node3D" parent="."]
+
+[node name="Trunk" type="MeshInstance3D" parent="Pine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("Mesh_trunk")
+
+[node name="Low" type="MeshInstance3D" parent="Pine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+mesh = SubResource("Mesh_cone_big")
+
+[node name="High" type="MeshInstance3D" parent="Pine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_cone_small")
+
+[node name="Cap" type="MeshInstance3D" parent="Pine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="Snowman" type="Node3D" parent="."]
+
+[node name="Base" type="MeshInstance3D" parent="Snowman"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Mesh_ball_big")
+
+[node name="Body" type="MeshInstance3D" parent="Snowman"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0)
+mesh = SubResource("Mesh_ball_mid")
+
+[node name="Head" type="MeshInstance3D" parent="Snowman"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_ball_head")
+
+[node name="Nose" type="MeshInstance3D" parent="Snowman"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.6, 0.1)
+mesh = SubResource("Mesh_nose")
+
+[node name="Brim" type="MeshInstance3D" parent="Snowman"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.63, 0)
+mesh = SubResource("Mesh_brim")
+
+[node name="Hat" type="MeshInstance3D" parent="Snowman"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
+mesh = SubResource("Mesh_hat")
+
+[node name="Drift" type="Node3D" parent="."]
+
+[node name="Big" type="MeshInstance3D" parent="Drift"]
+transform = Transform3D(1.4, 0, 0, 0, 0.7, 0, 0, 0, 1.2, -0.08, 0.06, 0.02)
+mesh = SubResource("Mesh_mound")
+
+[node name="Small" type="MeshInstance3D" parent="Drift"]
+transform = Transform3D(0.8, 0, 0, 0, 0.5, 0, 0, 0, 0.8, 0.2, 0.04, -0.15)
+mesh = SubResource("Mesh_mound")
+
+[node name="Rock" type="MeshInstance3D" parent="Drift"]
+transform = Transform3D(1.1, 0, 0, 0, 0.9, 0, 0, 0, 1.0, 0.18, 0.08, 0.18)
+mesh = SubResource("Mesh_rock")
